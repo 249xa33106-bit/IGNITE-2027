@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { jsPDF } from "jspdf";
 import {
   BarChart,
   Bar,
@@ -110,6 +111,115 @@ export function AdminDashboardClient({
     window.location.href = `/api/admin/export-attendance?${qs.toString()}`;
   }
 
+  function handleExportAttendancePdf() {
+    const confirmedTeams = teams
+      .filter((t) => (statusFilter ? t.registration_status === statusFilter : t.registration_status === "confirmed"))
+      .sort((a, b) => (a.registration_id || "").localeCompare(b.registration_id || ""));
+
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 32;
+    const cols = [
+      { label: "Team ID", w: 92 },
+      { label: "Team Leader / Member Name", w: 180 },
+      { label: "Role", w: 68 },
+      { label: "College", w: 165 },
+      { label: "Dept / Year", w: 118 },
+      { label: "Signature", w: pageW - margin * 2 - (92 + 180 + 68 + 165 + 118) },
+    ];
+
+    const drawBanner = () => {
+      doc.setFillColor(16, 33, 58);
+      doc.rect(0, 0, pageW, 58, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${eventConfig.name} — Attendance Sheet`, margin, 28);
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(191, 219, 254);
+      doc.text(
+        `Venue: ${eventConfig.venue}   |   Teams: ${confirmedTeams.length}   |   Generated: ${new Date().toISOString().slice(0, 10)}`,
+        margin,
+        45
+      );
+    };
+
+    const drawTableHeader = (yPos: number) => {
+      let x = margin;
+      doc.setFillColor(37, 99, 235);
+      doc.rect(margin, yPos, pageW - margin * 2, 24, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "bold");
+      for (const c of cols) {
+        doc.text(c.label, x + 6, yPos + 15);
+        x += c.w;
+      }
+      return yPos + 24;
+    };
+
+    drawBanner();
+    let y = drawTableHeader(72);
+
+    for (const t of confirmedTeams) {
+      const members = Array.isArray(t.team_members) ? [...t.team_members] : [];
+      members.sort((a, b) => Number(Boolean(b.is_leader)) - Number(Boolean(a.is_leader)));
+      const rows =
+        members.length > 0
+          ? members.map((m, idx) => ({
+              teamId: idx === 0 ? t.registration_id || "PENDING" : "",
+              name: m.member_name,
+              role: m.is_leader || idx === 0 ? "Leader" : "Teammate",
+              college: t.college,
+              deptYear: `${m.department || t.department} / ${m.academic_year || t.academic_year}`,
+              isLeader: Boolean(m.is_leader) || idx === 0,
+            }))
+          : [
+              {
+                teamId: t.registration_id || "PENDING",
+                name: t.leader_name,
+                role: "Leader",
+                college: t.college,
+                deptYear: `${t.department} / ${t.academic_year}`,
+                isLeader: true,
+              },
+            ];
+
+      for (const r of rows) {
+        const rowH = 28;
+        if (y + rowH > pageH - 28) {
+          doc.addPage();
+          drawBanner();
+          y = drawTableHeader(72);
+        }
+
+        if (r.isLeader) {
+          doc.setFillColor(241, 245, 249);
+          doc.rect(margin, y, pageW - margin * 2, rowH, "F");
+        }
+
+        doc.setDrawColor(203, 213, 225);
+        let x = margin;
+        const values = [r.teamId, r.name, r.role, r.college, r.deptYear, ""];
+        cols.forEach((c, i) => {
+          doc.rect(x, y, c.w, rowH, "S");
+          doc.setTextColor(r.isLeader ? 16 : 51, r.isLeader ? 33 : 65, r.isLeader ? 58 : 85);
+          doc.setFont("helvetica", r.isLeader && (i === 0 || i === 1) ? "bold" : "normal");
+          doc.setFontSize(9);
+          if (values[i]) {
+            doc.text(values[i], x + 6, y + 17, { maxWidth: c.w - 10 });
+          }
+          x += c.w;
+        });
+        y += rowH;
+      }
+    }
+
+    doc.save(`${eventConfig.id_prefix}-attendance-sheet-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
+
   async function handleResendConfirmation(teamId: string) {
     setActionBusy(true);
     setNotice(null);
@@ -208,11 +318,19 @@ export function AdminDashboardClient({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleExportAttendancePdf}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#10213A] hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Attendance PDF
+            </button>
+            <button
+              type="button"
               onClick={handleExportAttendance}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#10213A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E3A5F]"
             >
               <Download className="h-3.5 w-3.5" />
-              Attendance Sheet
+              Attendance Excel
             </button>
             <button
               type="button"
