@@ -5,8 +5,14 @@ import QRCode from "qrcode";
  * Contains ONLY an opaque signed pass token — zero PII.
  */
 export function buildQrVerificationUrl(passToken: string): string {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  return `${baseUrl}/verify-pass/${encodeURIComponent(passToken)}`;
+  let rawBase =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3001");
+  rawBase = rawBase.trim().replace(/\/$/, "");
+  if (!/^https?:\/\//i.test(rawBase)) {
+    rawBase = `https://${rawBase}`;
+  }
+  return `${rawBase}/verify-pass/${passToken}`;
 }
 
 /**
