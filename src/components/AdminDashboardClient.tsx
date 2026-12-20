@@ -102,6 +102,14 @@ export function AdminDashboardClient({
     window.location.href = `/api/admin/export?${qs.toString()}`;
   }
 
+  function handleExportAttendance() {
+    const qs = new URLSearchParams();
+    if (statusFilter) qs.set("status", statusFilter);
+    if (categoryFilter) qs.set("category", categoryFilter);
+    if (yearFilter) qs.set("year", yearFilter);
+    window.location.href = `/api/admin/export-attendance?${qs.toString()}`;
+  }
+
   async function handleResendConfirmation(teamId: string) {
     setActionBusy(true);
     setNotice(null);
@@ -197,7 +205,15 @@ export function AdminDashboardClient({
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportAttendance}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10213A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E3A5F]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Attendance Sheet
+            </button>
             <button
               type="button"
               onClick={handleExportExcel}
