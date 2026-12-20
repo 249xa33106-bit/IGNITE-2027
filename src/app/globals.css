@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #10213A;
+  --navy-deep: #0B1729;
+  --blue: #2563EB;
+  --blue-light: #EAF2FF;
+  --bg: #F7F9FC;
+  --surface: #FFFFFF;
+  --text: #182438;
+  --muted: #5B6B82;
+  --border: #E2E8F0;
+}
+
+@theme inline {
+  --color-navy: #10213A;
+  --color-blue: #2563EB;
+  --color-blue-light: #EAF2FF;
+  --color-bg: #F7F9FC;
+  --color-ink: #182438;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+}
+
+/* Subtle 2D architectural grid pattern */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
