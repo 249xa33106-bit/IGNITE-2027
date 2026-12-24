@@ -42,9 +42,9 @@ export default async function HomePage() {
     {
       num: "04",
       title: "Awards and Recognition",
-      tag: "Cash Prizes & Mentorship",
+      tag: "Cash Prizes & Recognition",
       description:
-        "Top teams win cash prizes, official CIE recognition, mentorship fast-tracks, and support to carry their ideas forward.",
+        "Top teams win cash prizes and official CIE recognition.",
     },
   ];
 
