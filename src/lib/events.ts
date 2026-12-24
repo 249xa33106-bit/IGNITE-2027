@@ -10,7 +10,7 @@ const FALLBACK_EVENT: EventConfig = {
   description:
     "The flagship annual entrepreneurship summit bringing together student innovators, aspiring entrepreneurs, mentors, and faculty for a full day of idea pitching, prototyping, collaboration, and showcasing innovative solutions.",
   event_date: "2027-01-23T09:00:00+05:30",
-  registration_deadline: "2027-01-17T23:59:59+05:30",
+  registration_deadline: "2027-01-20T23:59:59+05:30",
   venue: "GPREC Auditorium",
   contact_email: "cie.info.events@gmail.com",
   contact_phone: "+91 98765 43210",

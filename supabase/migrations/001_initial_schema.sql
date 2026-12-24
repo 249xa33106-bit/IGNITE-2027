@@ -357,7 +357,7 @@ insert into public.events (
   'Centre for Innovation and Entrepreneurship',
   'The flagship annual entrepreneurship summit bringing together student innovators, aspiring entrepreneurs, mentors, and faculty for a full day of idea pitching, prototyping, collaboration, and showcasing innovative solutions.',
   '2027-01-23T09:00:00+05:30',
-  '2027-01-17T23:59:59+05:30',
+  '2027-01-20T23:59:59+05:30',
   'GPREC Auditorium',
   'cie@yourdomain.in',
   '+91 98765 43210',
